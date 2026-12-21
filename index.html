@@ -691,28 +691,78 @@
       background: var(--hover-bg);
       transform: scale(0.94);
     }
-    /* ===== 思考强度滑块（DeepSeek 新调用方式） ===== */
-    .thinking-slider-wrap {
-      flex: 1 1 auto;
-      min-width: 168px;
-      max-width: 340px;
+    /* ===== 思考强度：小按钮 + 向上展开面板 + 圆筒滑块 ===== */
+    .thinking-control {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .thinking-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
       background: var(--glass-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-radius: 1rem;
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
       box-shadow: var(--glass-shadow);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 6px 14px 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color var(--transition-speed) ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .thinking-btn:active { transform: scale(0.94); }
+    .thinking-btn .thinking-btn-caret {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      transition: transform 0.25s ease;
+    }
+    .thinking-control.open .thinking-btn { background: var(--hover-bg); }
+    .thinking-control.open .thinking-btn-caret { transform: rotate(180deg); }
+    .thinking-panel {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 10px);
+      width: min(320px, calc(100vw - 32px));
+      padding: 12px 16px 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      box-shadow: var(--glass-shadow), 0 12px 32px var(--shadow-color);
+      z-index: 1500;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.96);
+      transform-origin: 32px 100%;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15), visibility 0s linear 0.28s;
+      will-change: transform, opacity;
+    }
+    .thinking-control.open .thinking-panel {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15), visibility 0s;
     }
     .thinking-slider-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--text-primary);
       line-height: 1.25;
       white-space: nowrap;
+      margin-bottom: 2px;
     }
     .thinking-level-text {
       font-weight: 700;
@@ -720,72 +770,93 @@
       background: var(--hover-bg);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 0 10px;
-      min-width: 44px;
+      padding: 1px 12px;
+      min-width: 48px;
       text-align: center;
     }
+    /* 粗圆筒轨道：纵向高光渐变 + 内阴影营造圆柱立体感 */
     .thinking-slider {
       --thinking-progress: 66.666%;
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 28px;
+      height: 38px;
       margin: 0;
       background: transparent;
       cursor: pointer;
-      touch-action: pan-y;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
     .thinking-slider::-webkit-slider-runnable-track {
-      height: 6px;
+      height: 16px;
       border-radius: 999px;
-      background: linear-gradient(to right, var(--active-bg) 0, var(--active-bg) var(--thinking-progress), var(--border-light) var(--thinking-progress), var(--border-light) 100%);
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.10) 42%, rgba(0,0,0,0.05) 58%, rgba(0,0,0,0.22) 100%),
+        linear-gradient(to right, var(--text-primary) 0, var(--text-primary) var(--thinking-progress), var(--border-light) var(--thinking-progress), var(--border-light) 100%);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.28), inset 0 -1px 2px rgba(255,255,255,0.45), 0 1px 3px var(--shadow-color);
     }
     .thinking-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 26px;
-      height: 26px;
-      margin-top: -10px;
+      width: 30px;
+      height: 30px;
+      margin-top: -7px;
       border-radius: 50%;
-      background: var(--card-bg);
-      border: 2px solid var(--active-bg);
-      box-shadow: 0 2px 8px var(--shadow-color);
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.08) 100%), var(--card-bg);
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 3px 10px var(--shadow-color), inset 0 -3px 6px rgba(0,0,0,0.15), inset 0 2px 3px rgba(255,255,255,0.7);
     }
     .thinking-slider::-moz-range-track {
-      height: 6px;
+      height: 16px;
       border-radius: 999px;
-      background: var(--border-light);
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.10) 42%, rgba(0,0,0,0.05) 58%, rgba(0,0,0,0.22) 100%),
+        var(--border-light);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.28), inset 0 -1px 2px rgba(255,255,255,0.45);
     }
     .thinking-slider::-moz-range-progress {
-      height: 6px;
+      height: 16px;
       border-radius: 999px;
-      background: var(--active-bg);
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.10) 42%, rgba(0,0,0,0.05) 58%, rgba(0,0,0,0.22) 100%),
+        var(--text-primary);
     }
     .thinking-slider::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: var(--card-bg);
-      border: 2px solid var(--active-bg);
-      box-shadow: 0 2px 8px var(--shadow-color);
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.08) 100%), var(--card-bg);
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 3px 10px var(--shadow-color), inset 0 -3px 6px rgba(0,0,0,0.15), inset 0 2px 3px rgba(255,255,255,0.7);
     }
     .thinking-slider:focus-visible {
-      outline: 2px solid var(--active-bg);
+      outline: 2px solid var(--text-primary);
       outline-offset: 2px;
       border-radius: 999px;
     }
     .thinking-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.68rem;
+      position: relative;
+      height: 18px;
+      margin: 0 15px;
+      font-size: 0.72rem;
       color: var(--text-secondary);
-      line-height: 1.2;
-      padding: 0 1px 2px;
       user-select: none;
     }
-    .thinking-ticks span { text-align: center; }
-    .thinking-ticks span:first-child { text-align: left; }
-    .thinking-ticks span:last-child { text-align: right; }
+    .thinking-ticks span {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      transition: color 0.15s ease, font-weight 0.15s ease;
+    }
+    .thinking-ticks span:nth-child(1) { left: 0%; }
+    .thinking-ticks span:nth-child(2) { left: 33.333%; }
+    .thinking-ticks span:nth-child(3) { left: 66.666%; }
+    .thinking-ticks span:nth-child(4) { left: 100%; }
+    .thinking-ticks span.active {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
     .setting-note {
       font-size: 0.78rem;
       color: var(--text-secondary);
@@ -1483,7 +1554,7 @@
     .reasoning-content { white-space: pre-wrap; }
     .message-wrapper { content-visibility: auto; contain-intrinsic-size: auto 96px; }
     @media (pointer: coarse) {
-      .input-card, .prompt-btn, .thinking-slider-wrap, .send-btn {
+      .input-card, .prompt-btn, .thinking-btn, .send-btn {
         backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       }
       .sidebar, .settings-panel, .edit-modal, .title-modal, .prompt-modal, .toast-notification {
@@ -1492,6 +1563,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #wifi-loader svg circle.back, #wifi-loader svg circle.front, #wifi-loader .text::after { animation: none; }
+      .thinking-panel, .thinking-control.open .thinking-panel, .thinking-btn .thinking-btn-caret { transition: none; }
     }
   </style>
 </head>
@@ -1518,13 +1590,18 @@
         <button class="prompt-btn" id="promptBtn" onclick="window.openPromptModal()">✿</button>
       </div>
       <div class="model-row">
-        <div class="thinking-slider-wrap">
-          <div class="thinking-slider-head">
-            <label for="thinkingLevel">🧠 思考强度</label>
-            <span class="thinking-level-text" id="thinkingLevelText">高</span>
+        <div class="thinking-control" id="thinkingControl">
+          <button type="button" class="thinking-btn" id="thinkingBtn" aria-haspopup="true" aria-expanded="false" aria-controls="thinkingPanel" aria-label="思考强度设置">
+            <span aria-hidden="true">🧠</span><span id="thinkingBtnText">高</span><span class="thinking-btn-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="thinking-panel" id="thinkingPanel" role="dialog" aria-label="思考强度" aria-hidden="true">
+            <div class="thinking-slider-head">
+              <label for="thinkingLevel">🧠 思考强度</label>
+              <span class="thinking-level-text" id="thinkingLevelText">高</span>
+            </div>
+            <input class="thinking-slider" type="range" id="thinkingLevel" min="0" max="100" step="0.1" value="66.7" aria-label="思考强度" aria-valuetext="高">
+            <div class="thinking-ticks" id="thinkingTicks" aria-hidden="true"><span>关闭</span><span>低</span><span>高</span><span>极高</span></div>
           </div>
-          <input class="thinking-slider" type="range" id="thinkingLevel" min="0" max="3" step="1" value="2" aria-label="思考强度" aria-valuetext="高">
-          <div class="thinking-ticks" aria-hidden="true"><span>关闭</span><span>低</span><span>高</span><span>极高</span></div>
         </div>
         <button class="send-btn" id="sendBtn" onclick="window.handleSendOrStop()">⬆︎</button>
       </div>
@@ -1715,6 +1792,11 @@
     const conversationTitleEl = document.getElementById('conversationTitle');
     const thinkingLevelSlider = document.getElementById('thinkingLevel');
     const thinkingLevelText = document.getElementById('thinkingLevelText');
+    const thinkingControl = document.getElementById('thinkingControl');
+    const thinkingBtn = document.getElementById('thinkingBtn');
+    const thinkingBtnText = document.getElementById('thinkingBtnText');
+    const thinkingPanel = document.getElementById('thinkingPanel');
+    const thinkingTickEls = document.querySelectorAll('#thinkingTicks span');
     const settingsPanel = document.getElementById('settingsPanel');
     const settingsOverlay = document.getElementById('settingsOverlay');
     const sendBtn = document.getElementById('sendBtn');
@@ -1825,12 +1907,26 @@
       }
     }
 
-    function updateThinkingUI() {
-      const level = effectiveThinkingLevel();
-      thinkingLevelSlider.value = String(level);
-      thinkingLevelSlider.style.setProperty('--thinking-progress', (level / 3 * 100) + '%');
+    // 滑块为 0–100 连续值，档位吸附点 0 / 33.3 / 66.7 / 100
+    function thinkingLevelToPercent(level) { return level / 3 * 100; }
+    function percentToThinkingLevel(percent) {
+      return Math.min(3, Math.max(0, Math.round(Number(percent) / 100 * 3)));
+    }
+
+    // 只刷显示（档位名/按钮/刻度/填充），不动滑块位置，供拖动中实时预览
+    function renderThinkingDisplay(level, percent) {
+      thinkingLevelSlider.style.setProperty('--thinking-progress', percent + '%');
       thinkingLevelSlider.setAttribute('aria-valuetext', THINKING_LEVELS[level].name);
       thinkingLevelText.textContent = THINKING_LEVELS[level].name;
+      thinkingBtnText.textContent = THINKING_LEVELS[level].name;
+      thinkingTickEls.forEach((el, i) => el.classList.toggle('active', i === level));
+    }
+
+    function updateThinkingUI() {
+      const level = effectiveThinkingLevel();
+      const percent = thinkingLevelToPercent(level);
+      thinkingLevelSlider.value = String(percent);
+      renderThinkingDisplay(level, percent);
       updateSamplingParamState();
       return level;
     }
@@ -1861,9 +1957,84 @@
       return level;
     }
 
-    // 拖动时实时显示档位，松手（change）时落盘，避免频繁写 localStorage
-    thinkingLevelSlider.addEventListener('input', () => setThinkingLevel(thinkingLevelSlider.value, false));
-    thinkingLevelSlider.addEventListener('change', () => setThinkingLevel(thinkingLevelSlider.value, true));
+    // ----- 小按钮展开/收起面板 -----
+    function setThinkingPanelOpen(open) {
+      thinkingControl.classList.toggle('open', open);
+      thinkingBtn.setAttribute('aria-expanded', String(open));
+      thinkingPanel.setAttribute('aria-hidden', String(!open));
+      if (open) updateThinkingUI(); // 展开前与当前对话档位同步
+    }
+    thinkingBtn.addEventListener('click', () => {
+      setThinkingPanelOpen(!thinkingControl.classList.contains('open'));
+    });
+    // 点面板外区域收起（pointerdown 先于 click，点发送键等也会先收起）
+    document.addEventListener('pointerdown', (e) => {
+      if (thinkingControl.classList.contains('open') && !thinkingControl.contains(e.target)) {
+        setThinkingPanelOpen(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && thinkingControl.classList.contains('open')) {
+        setThinkingPanelOpen(false);
+        thinkingBtn.focus();
+      }
+    });
+
+    // ----- 顺滑拖动 + 松手吸附 -----
+    let thinkingSnapRaf = null;
+    function cancelThinkingSnap() {
+      if (thinkingSnapRaf !== null) { cancelAnimationFrame(thinkingSnapRaf); thinkingSnapRaf = null; }
+    }
+    function snapThinkingSlider(level) {
+      const target = thinkingLevelToPercent(level);
+      const from = Number(thinkingLevelSlider.value) || 0;
+      cancelThinkingSnap();
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion || Math.abs(target - from) < 0.05) {
+        setThinkingLevel(level, true);
+        return;
+      }
+      const duration = 240;
+      const startAt = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startAt) / duration);
+        const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+        const percent = from + (target - from) * eased;
+        thinkingLevelSlider.value = String(percent);
+        renderThinkingDisplay(level, percent);
+        if (t < 1) {
+          thinkingSnapRaf = requestAnimationFrame(step);
+        } else {
+          thinkingSnapRaf = null;
+          setThinkingLevel(level, true); // 吸附完成才落盘
+        }
+      };
+      thinkingSnapRaf = requestAnimationFrame(step);
+    }
+    // 拖动中：滑块头跟手连续移动，档位名实时预览；只改内存档位，不写 localStorage
+    thinkingLevelSlider.addEventListener('input', () => {
+      cancelThinkingSnap();
+      const percent = Number(thinkingLevelSlider.value) || 0;
+      const level = percentToThinkingLevel(percent);
+      currentSettings.thinkingLevel = level;
+      if (currentConversation) currentConversation.thinkingLevel = level;
+      renderThinkingDisplay(level, percent);
+      updateSamplingParamState();
+    });
+    // 松手（change）：平滑吸附到最近档位，吸附后保存
+    thinkingLevelSlider.addEventListener('change', () => {
+      snapThinkingSlider(percentToThinkingLevel(thinkingLevelSlider.value));
+    });
+    // 键盘：方向键按档位跳（连续滑块的 0.1 步进对键盘无意义）
+    thinkingLevelSlider.addEventListener('keydown', (e) => {
+      const level = effectiveThinkingLevel();
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') next = Math.min(3, level + 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') next = Math.max(0, level - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = 3;
+      if (next !== null) { e.preventDefault(); snapThinkingSlider(next); }
+    });
     [apiUrlInput, fastModelInput, deepModelInput].forEach(input => {
       input.addEventListener('input', updateSamplingParamState);
     });
