@@ -3118,7 +3118,7 @@
 
     function buildEconomyMessages(systemPrompt, userMessage) {
       const messages = [];
-      messages.push({ role: 'system', content: systemPrompt });
+      if (systemPrompt && systemPrompt.trim()) messages.push({ role: 'system', content: systemPrompt });
       const memoryEnabled = currentConversation.memoryEnabled !== undefined ? currentConversation.memoryEnabled : false;
       if (memoryEnabled && currentConversation.summary && currentConversation.summary.trim()) {
         messages.push({ role: 'system', content: `【记忆摘要】\n${currentConversation.summary}` });
@@ -3131,18 +3131,19 @@
         start = Math.max(0, start - 1);
         recent = history.slice(start);
       }
-      messages.push(...recent.map(m => ({ role: m.role, content: m.content })));
+      messages.push(...recent.filter(m => m && m.role && typeof m.content === 'string' && m.content !== '').map(m => ({ role: m.role, content: m.content })));
       messages.push({ role: 'user', content: userMessage });
       return messages;
     }
 
     function buildFullMessages(systemPrompt, userMessage) {
-      const messages = [{ role: 'system', content: systemPrompt }];
+      const messages = [];
+      if (systemPrompt && systemPrompt.trim()) messages.push({ role: 'system', content: systemPrompt });
       const memoryEnabled = currentConversation.memoryEnabled !== undefined ? currentConversation.memoryEnabled : false;
       if (memoryEnabled && currentConversation.summary && currentConversation.summary.trim()) {
         messages.push({ role: 'system', content: `【记忆摘要】\n${currentConversation.summary}` });
       }
-      messages.push(...currentConversation.messages.map(m => ({ role: m.role, content: m.content })));
+      messages.push(...currentConversation.messages.filter(m => m && m.role && typeof m.content === 'string' && m.content !== '').map(m => ({ role: m.role, content: m.content })));
       messages.push({ role: 'user', content: userMessage });
       return messages;
     }
@@ -3162,7 +3163,7 @@
       const freqPenalty = currentConversation.params?.freqPenalty !== undefined ? currentConversation.params.freqPenalty : currentSettings.freqPenalty;
       const presPenalty = currentConversation.params?.presPenalty !== undefined ? currentConversation.params.presPenalty : currentSettings.presPenalty;
       const stopSeq = (currentConversation.params?.stop !== undefined ? currentConversation.params.stop : currentSettings.stop).split(',').map(s => s.trim()).filter(s => s);
-      const systemPrompt = currentConversation.systemPrompt !== null ? currentConversation.systemPrompt : currentSettings.systemPrompt;
+      const systemPrompt = (currentConversation.systemPrompt ?? currentSettings.systemPrompt ?? '').toString();
       const useStream = currentConversation.stream !== undefined ? currentConversation.stream : currentSettings.stream;
       const useEconomy = currentConversation.economyMode !== undefined ? currentConversation.economyMode : currentSettings.economyMode;
 
