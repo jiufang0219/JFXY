@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>九方星耀 · JF 0.0.12.12（优化）</title>
+  <title>九方星耀 · JF 1.0.0</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
   <meta name="theme-color" content="#ffffff">
   <style id="theme-style">
@@ -691,66 +691,110 @@
       background: var(--hover-bg);
       transform: scale(0.94);
     }
-    .glass-radio-group {
-      display: flex;
-      position: relative;
+    /* ===== 思考强度滑块（DeepSeek 新调用方式） ===== */
+    .thinking-slider-wrap {
+      flex: 1 1 auto;
+      min-width: 168px;
+      max-width: 340px;
       background: var(--glass-bg);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-radius: 1rem;
       box-shadow: var(--glass-shadow);
-      overflow: hidden;
-      width: fit-content;
-      height: 40px;
       border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px 4px;
     }
-    .glass-radio-group input {
-      display: none;
-    }
-    .glass-radio-group label {
-      flex: 1;
+    .thinking-slider-head {
       display: flex;
       align-items: center;
-      justify-content: center;
-      min-width: 90px;
-      font-size: 0.95rem;
-      padding: 0 12px;
-      cursor: pointer;
+      justify-content: space-between;
+      font-size: 0.85rem;
       font-weight: 500;
-      letter-spacing: 0.3px;
       color: var(--text-primary);
-      position: relative;
-      z-index: 2;
-      transition: color 0.3s ease-in-out;
+      line-height: 1.25;
       white-space: nowrap;
-      height: 40px;
-      line-height: 40px;
     }
-    .glass-radio-group label:hover {
-      color: var(--active-text);
+    .thinking-level-text {
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--hover-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 0 10px;
+      min-width: 44px;
+      text-align: center;
     }
-    .glass-radio-group input:checked + label {
-      color: #fff;
+    .thinking-slider {
+      --thinking-progress: 66.666%;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
     }
-    .glass-glider {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 50%;
-      border-radius: 1rem;
-      z-index: 1;
-      transition: transform 0.5s cubic-bezier(0.37, 1.95, 0.66, 0.56),
-                  background 0.4s ease-in-out,
-                  box-shadow 0.4s ease-in-out;
+    .thinking-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--active-bg) 0, var(--active-bg) var(--thinking-progress), var(--border-light) var(--thinking-progress), var(--border-light) 100%);
     }
-    #fastModelRadio:checked ~ .glass-glider {
-      transform: translateX(0%);
+    .thinking-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      margin-top: -10px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--active-bg);
+      box-shadow: 0 2px 8px var(--shadow-color);
+    }
+    .thinking-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-light);
+    }
+    .thinking-slider::-moz-range-progress {
+      height: 6px;
+      border-radius: 999px;
       background: var(--active-bg);
-      box-shadow: 0 0 18px var(--shadow-color);
     }
-    #deepModelRadio:checked ~ .glass-glider {
-      transform: translateX(100%);
-      background: var(--active-bg);
-      box-shadow: 0 0 18px var(--shadow-color);
+    .thinking-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--active-bg);
+      box-shadow: 0 2px 8px var(--shadow-color);
+    }
+    .thinking-slider:focus-visible {
+      outline: 2px solid var(--active-bg);
+      outline-offset: 2px;
+      border-radius: 999px;
+    }
+    .thinking-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      line-height: 1.2;
+      padding: 0 1px 2px;
+      user-select: none;
+    }
+    .thinking-ticks span { text-align: center; }
+    .thinking-ticks span:first-child { text-align: left; }
+    .thinking-ticks span:last-child { text-align: right; }
+    .setting-note {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin: -8px 0 16px;
+    }
+    .setting-row input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     .send-btn {
       width: 40px;
@@ -1439,7 +1483,7 @@
     .reasoning-content { white-space: pre-wrap; }
     .message-wrapper { content-visibility: auto; contain-intrinsic-size: auto 96px; }
     @media (pointer: coarse) {
-      .input-card, .prompt-btn, .glass-radio-group, .send-btn {
+      .input-card, .prompt-btn, .thinking-slider-wrap, .send-btn {
         backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       }
       .sidebar, .settings-panel, .edit-modal, .title-modal, .prompt-modal, .toast-notification {
@@ -1474,12 +1518,13 @@
         <button class="prompt-btn" id="promptBtn" onclick="window.openPromptModal()">✿</button>
       </div>
       <div class="model-row">
-        <div class="glass-radio-group">
-          <input type="radio" name="model" id="fastModelRadio" checked>
-          <label for="fastModelRadio">🚀 快速回复</label>
-          <input type="radio" name="model" id="deepModelRadio">
-          <label for="deepModelRadio">🧠 深度思考</label>
-          <div class="glass-glider"></div>
+        <div class="thinking-slider-wrap">
+          <div class="thinking-slider-head">
+            <label for="thinkingLevel">🧠 思考强度</label>
+            <span class="thinking-level-text" id="thinkingLevelText">高</span>
+          </div>
+          <input class="thinking-slider" type="range" id="thinkingLevel" min="0" max="3" step="1" value="2" aria-label="思考强度" aria-valuetext="高">
+          <div class="thinking-ticks" aria-hidden="true"><span>关闭</span><span>低</span><span>高</span><span>极高</span></div>
         </div>
         <button class="send-btn" id="sendBtn" onclick="window.handleSendOrStop()">⬆︎</button>
       </div>
@@ -1513,19 +1558,20 @@
     <input type="text" id="apiKey" placeholder="sk-xxxxxxxxxxxxxx">
   </div>
   <div class="setting-row">
-    <label>🚀 快速模型</label>
+    <label>🚀 快速模型（思考关闭时使用）</label>
     <div class="model-refresh-row">
       <input type="text" id="fastModel" value="deepseek-chat" list="fastModelList" style="flex:1;">
       <button class="model-refresh-btn" id="refreshFastModel">🔄</button>
     </div>
   </div>
   <div class="setting-row">
-    <label>🧠 深度模型</label>
+    <label>🧠 深度模型（思考开启时使用）</label>
     <div class="model-refresh-row">
       <input type="text" id="deepModel" value="deepseek-reasoner" list="deepModelList" style="flex:1;">
       <button class="model-refresh-btn" id="refreshDeepModel">🔄</button>
     </div>
   </div>
+  <p class="setting-note" id="thinkingParamHint"></p>
   <div class="row-flex">
     <div class="setting-row"><label>🌡️ 温度</label><input type="number" id="temperature" step="0.1" min="0" max="2" value="0.7"></div>
     <div class="setting-row"><label>🎯 Top P</label><input type="number" id="topP" step="0.05" min="0" max="1" value="1"></div>
@@ -1638,7 +1684,8 @@
       stream: true,
       darkMode: false,
       privacyMode: false,
-      economyMode: false
+      economyMode: false,
+      thinkingLevel: 2
     };
 
     let privacyMode = false;
@@ -1666,8 +1713,8 @@
 
     const userInput = document.getElementById('userInput');
     const conversationTitleEl = document.getElementById('conversationTitle');
-    const fastModelRadio = document.getElementById('fastModelRadio');
-    const deepModelRadio = document.getElementById('deepModelRadio');
+    const thinkingLevelSlider = document.getElementById('thinkingLevel');
+    const thinkingLevelText = document.getElementById('thinkingLevelText');
     const settingsPanel = document.getElementById('settingsPanel');
     const settingsOverlay = document.getElementById('settingsOverlay');
     const sendBtn = document.getElementById('sendBtn');
@@ -1702,6 +1749,7 @@
     const presencePenaltyInput = document.getElementById('presencePenalty');
     const stopInput = document.getElementById('stop');
     const systemPromptInput = document.getElementById('systemPrompt');
+    const thinkingParamHint = document.getElementById('thinkingParamHint');
 
     const refreshFastModel = document.getElementById('refreshFastModel');
     const refreshDeepModel = document.getElementById('refreshDeepModel');
@@ -1713,13 +1761,111 @@
     const promptPresPenalty = document.getElementById('promptPresPenalty');
     const promptStop = document.getElementById('promptStop');
 
-    let useDeepModel = false;
+    // ---------- 思考强度（DeepSeek 新调用方式） ----------
+    // 0=关闭思考 1=低(low) 2=高(high，默认) 3=极高(max)
+    const THINKING_LEVELS = [
+      { name: '关闭', effort: null },
+      { name: '低', effort: 'low' },
+      { name: '高', effort: 'high' },
+      { name: '极高', effort: 'max' }
+    ];
 
-    fastModelRadio.addEventListener('change', function(e) {
-      if (e.target.checked) useDeepModel = false;
-    });
-    deepModelRadio.addEventListener('change', function(e) {
-      if (e.target.checked) useDeepModel = true;
+    function normalizeThinkingLevel(value, fallback = 2) {
+      if (value === true) return 2;
+      if (value === false) return 0;
+      const n = Number(value);
+      if (Number.isInteger(n) && n >= 0 && n <= 3) return n;
+      return fallback;
+    }
+
+    // 旧设置兼容：无 thinkingLevel 时按原 mode/useDeepModel 推导（快速→0，深度→2）
+    function deriveThinkingLevel(source) {
+      if (!source || typeof source !== 'object') return 2;
+      if (source.thinkingLevel !== undefined) return normalizeThinkingLevel(source.thinkingLevel, 2);
+      const mode = String(source.mode || source.modelMode || '').toLowerCase();
+      if (['fast', 'quick', '快速', '快速回复'].includes(mode)) return 0;
+      if (['deep', 'thinking', 'reasoning', '深度', '深度思考'].includes(mode)) return 2;
+      if (source.useDeepModel !== undefined) return source.useDeepModel ? 2 : 0;
+      if (source.useDeep !== undefined) return source.useDeep ? 2 : 0;
+      if (source.thinking !== undefined && typeof source.thinking === 'boolean') return source.thinking ? 2 : 0;
+      return 2;
+    }
+
+    // 每对话可有独立 thinkingLevel；没有则用全局设置
+    function effectiveThinkingLevel() {
+      if (currentConversation && currentConversation.thinkingLevel !== undefined) {
+        return normalizeThinkingLevel(currentConversation.thinkingLevel, currentSettings.thinkingLevel);
+      }
+      return normalizeThinkingLevel(currentSettings.thinkingLevel, 2);
+    }
+
+    function isDeepSeekTarget(apiUrl, model) {
+      return /deepseek\.com/i.test(String(apiUrl || '')) || /^deepseek/i.test(String(model || '').trim());
+    }
+
+    // 设置面板里温度/频率惩罚/存在惩罚随档位联动（仅 DeepSeek 思考开启时禁用）
+    function updateSamplingParamState() {
+      const level = effectiveThinkingLevel();
+      const prospectiveModel = level === 0
+        ? (fastModelInput.value.trim() || currentSettings.fastModel)
+        : (deepModelInput.value.trim() || currentSettings.deepModel);
+      const prospectiveUrl = apiUrlInput.value.trim() || currentSettings.apiUrl;
+      const deepSeek = isDeepSeekTarget(prospectiveUrl, prospectiveModel);
+      const disable = deepSeek && level > 0;
+      [temperatureInput, frequencyPenaltyInput, presencePenaltyInput].forEach(input => {
+        input.disabled = disable;
+        input.title = disable ? '思考模式下不生效' : '';
+      });
+      if (thinkingParamHint) {
+        thinkingParamHint.textContent = !deepSeek
+          ? '当前接口非 DeepSeek：不发送 thinking 字段，采样参数正常生效；滑块仅决定用快速模型还是深度模型。'
+          : (level > 0
+            ? '🧠 思考模式开启：温度、频率惩罚、存在惩罚不生效，已禁用（Top P 仍生效）。'
+            : '思考已关闭：采样参数正常生效。');
+      }
+    }
+
+    function updateThinkingUI() {
+      const level = effectiveThinkingLevel();
+      thinkingLevelSlider.value = String(level);
+      thinkingLevelSlider.style.setProperty('--thinking-progress', (level / 3 * 100) + '%');
+      thinkingLevelSlider.setAttribute('aria-valuetext', THINKING_LEVELS[level].name);
+      thinkingLevelText.textContent = THINKING_LEVELS[level].name;
+      updateSamplingParamState();
+      return level;
+    }
+
+    function persistThinkingLevel(level) {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('dual_model_settings') || '{}');
+        cfg.thinkingLevel = level;
+        // 保留旧字段，旧版本回退打开时也能识别快速/深度
+        cfg.mode = level === 0 ? 'fast' : 'deep';
+        cfg.useDeepModel = level > 0;
+        localStorage.setItem('dual_model_settings', JSON.stringify(cfg));
+      } catch (e) { console.warn('保存思考强度失败', e); }
+    }
+
+    function setThinkingLevel(value, persist = true) {
+      const level = normalizeThinkingLevel(value, 2);
+      currentSettings.thinkingLevel = level;
+      if (currentConversation) currentConversation.thinkingLevel = level;
+      updateThinkingUI();
+      if (persist) {
+        persistThinkingLevel(level);
+        if (!privacyMode && isCurrentSaved && currentConversation) {
+          const idx = conversations.findIndex(c => c.id === currentConversation.id);
+          if (idx !== -1) { conversations[idx].thinkingLevel = level; saveConversations(); }
+        }
+      }
+      return level;
+    }
+
+    // 拖动时实时显示档位，松手（change）时落盘，避免频繁写 localStorage
+    thinkingLevelSlider.addEventListener('input', () => setThinkingLevel(thinkingLevelSlider.value, false));
+    thinkingLevelSlider.addEventListener('change', () => setThinkingLevel(thinkingLevelSlider.value, true));
+    [apiUrlInput, fastModelInput, deepModelInput].forEach(input => {
+      input.addEventListener('input', updateSamplingParamState);
     });
 
     // 监听省钱模式开关联动记忆摘要
@@ -2034,6 +2180,7 @@
         messageList.appendChild(fragment);
       }
       conversationTitleEl.textContent = currentConversation.title || '新对话';
+      updateThinkingUI();
       renderConversationList();
       updateEmptyState();
       scrollToBottom();
@@ -2255,7 +2402,7 @@
         retryBtn.className = 'retry-btn';
         retryBtn.textContent = '重试';
         retryBtn.onclick = () => {
-          callAIStream(retryData.message, retryData.useDeep, false);
+          callAIStream(retryData.message, retryData.thinkingLevel !== undefined ? retryData.thinkingLevel : retryData.useDeep, false);
           retryBtn.remove();
         };
         messageList.appendChild(retryBtn);
@@ -2293,7 +2440,7 @@
       }
       if (currentConversation.messages[msgIndex].role === 'user') {
         setTimeout(() => {
-          callAIStream(newContent, useDeepModel, true);
+          callAIStream(newContent, effectiveThinkingLevel(), true);
         }, 50);
       }
       editModal.classList.remove('show');
@@ -2361,6 +2508,11 @@
       dialogEconomyCheckbox.checked = currentConversation.economyMode !== undefined ? currentConversation.economyMode : currentSettings.economyMode;
       dialogMemoryCheckbox.checked = currentConversation.memoryEnabled !== undefined ? currentConversation.memoryEnabled : false;
       summaryInput.value = currentConversation.summary || '';
+      const thinkingOn = effectiveThinkingLevel() > 0 && isDeepSeekTarget(currentSettings.apiUrl, effectiveThinkingLevel() === 0 ? currentSettings.fastModel : currentSettings.deepModel);
+      [promptTemp, promptFreqPenalty, promptPresPenalty].forEach(input => {
+        input.disabled = thinkingOn;
+        input.title = thinkingOn ? '思考模式下不生效' : '';
+      });
       promptModal.classList.add('show');
       hideAllActions();
     };
@@ -2430,6 +2582,7 @@
           messageList.innerHTML = '';
           messageList.appendChild(emptyState);
           conversationTitleEl.textContent = '新对话';
+          updateThinkingUI();
           renderConversationList();
           updateEmptyState();
           scrollToBottom();
@@ -2462,6 +2615,7 @@
       messageList.innerHTML = '';
       messageList.appendChild(emptyState);
       conversationTitleEl.textContent = '新对话';
+      updateThinkingUI();
       renderConversationList();
       updateEmptyState();
       scrollToBottom();
@@ -2495,15 +2649,10 @@
       userInput.blur();
     };
 
-    window.setFastModel = function() {
-      fastModelRadio.checked = true;
-      useDeepModel = false;
-    };
-
-    window.setDeepModel = function() {
-      deepModelRadio.checked = true;
-      useDeepModel = true;
-    };
+    // 兼容旧调用：快速=关闭思考，深度=高强度思考
+    window.setFastModel = function() { setThinkingLevel(0); };
+    window.setDeepModel = function() { setThinkingLevel(2); };
+    window.setThinkingLevel = setThinkingLevel;
 
     window.toggleMenu = function() {
       sidebar.classList.toggle('open');
@@ -2527,6 +2676,7 @@
       darkModeToggle.checked = currentSettings.darkMode;
       privacyModeToggle.checked = currentSettings.privacyMode;
       economyModeToggle.checked = currentSettings.economyMode;
+      updateSamplingParamState();
       settingsPanel.classList.add('open');
       settingsOverlay.classList.add('show');
       hideAllActions();
@@ -2581,7 +2731,8 @@
           stream: streamCheckbox.checked,
           darkMode: darkModeToggle.checked,
           privacyMode: privacyModeToggle.checked,
-          economyMode: economyModeToggle.checked
+          economyMode: economyModeToggle.checked,
+          thinkingLevel: normalizeThinkingLevel(currentSettings.thinkingLevel, 2)
         };
 
         if (newSettings.darkMode !== currentSettings.darkMode) applyDarkMode(newSettings.darkMode);
@@ -2607,7 +2758,10 @@
           stream: currentSettings.stream,
           darkMode: currentSettings.darkMode,
           privacyMode: currentSettings.privacyMode,
-          economyMode: currentSettings.economyMode
+          economyMode: currentSettings.economyMode,
+          thinkingLevel: currentSettings.thinkingLevel,
+          mode: currentSettings.thinkingLevel === 0 ? 'fast' : 'deep',
+          useDeepModel: currentSettings.thinkingLevel > 0
         };
         localStorage.setItem('dual_model_settings', JSON.stringify(cfg));
 
@@ -2647,6 +2801,7 @@
           currentSettings.darkMode = cfg.darkMode || false;
           currentSettings.privacyMode = cfg.privacyMode || false;
           currentSettings.economyMode = cfg.economyMode || false;
+          currentSettings.thinkingLevel = deriveThinkingLevel(cfg);
         }
         applyDarkMode(currentSettings.darkMode);
         applyPrivacyMode(currentSettings.privacyMode);
@@ -2758,11 +2913,15 @@
       return messages;
     }
 
-    async function callAIStream(userMessage, useDeep, skipUserAdd = false) {
+    async function callAIStream(userMessage, thinkingLevelArg, skipUserAdd = false) {
       const convId = currentConversation.id;
       const apiUrl = currentSettings.apiUrl;
       const apiKey = currentSettings.apiKey;
-      const model = useDeep ? currentSettings.deepModel : currentSettings.fastModel;
+      // 参数可为档位 0-3，也兼容旧布尔 useDeep（true→高，false→关闭）
+      const thinkingLevel = thinkingLevelArg === undefined
+        ? effectiveThinkingLevel()
+        : normalizeThinkingLevel(thinkingLevelArg, effectiveThinkingLevel());
+      const model = thinkingLevel === 0 ? currentSettings.fastModel : currentSettings.deepModel;
       const temp = currentConversation.params?.temperature !== undefined ? currentConversation.params.temperature : currentSettings.temperature;
       const topP = currentConversation.params?.topP !== undefined ? currentConversation.params.topP : currentSettings.topP;
       const maxTokens = currentConversation.params?.maxTokens !== undefined ? currentConversation.params.maxTokens : currentSettings.maxTokens;
@@ -2818,7 +2977,25 @@
       if (useEconomy) messages = buildEconomyMessages(systemPrompt, userMessage);
       else messages = buildFullMessages(systemPrompt, userMessage);
 
-      const requestBody = { model, messages, temperature: temp, top_p: topP, max_tokens: maxTokens, frequency_penalty: freqPenalty, presence_penalty: presPenalty, stream: useStream };
+      // DeepSeek 新调用方式：thinking 开关 + reasoning_effort 强度。
+      // 非 DeepSeek 的 OpenAI 兼容接口不带 thinking/reasoning_effort，避免不认字段报错。
+      // top_p 不在 DeepSeek 思考模式失效名单（温度/存在惩罚/频率惩罚）内，故始终带。
+      const requestBody = { model, messages, top_p: topP, max_tokens: maxTokens, stream: useStream };
+      if (isDeepSeekTarget(apiUrl, model)) {
+        if (thinkingLevel === 0) {
+          requestBody.thinking = { type: 'disabled' };
+          requestBody.temperature = temp;
+          requestBody.frequency_penalty = freqPenalty;
+          requestBody.presence_penalty = presPenalty;
+        } else {
+          requestBody.thinking = { type: 'enabled' };
+          requestBody.reasoning_effort = THINKING_LEVELS[thinkingLevel].effort;
+        }
+      } else {
+        requestBody.temperature = temp;
+        requestBody.frequency_penalty = freqPenalty;
+        requestBody.presence_penalty = presPenalty;
+      }
       if (stopSeq.length > 0) requestBody.stop = stopSeq;
 
       try {
@@ -2837,7 +3014,7 @@
           delete conversationRequests[convId];
           window.isGenerating = false;
           window.updateSendButton();
-          window.addSystemMessage(errorMsg, true, { message: userMessage, useDeep });
+          window.addSystemMessage(errorMsg, true, { message: userMessage, thinkingLevel });
           return;
         }
 
@@ -2997,7 +3174,7 @@
         } else {
           if (loadingDiv.parentNode) loadingDiv.remove();
           if (aiWrapper.parentNode) aiWrapper.remove();
-          window.addSystemMessage(`🚨 网络异常: ${error.message}`, true, { message: userMessage, useDeep });
+          window.addSystemMessage(`🚨 网络异常: ${error.message}`, true, { message: userMessage, thinkingLevel });
         }
         delete conversationRequests[convId];
         if (convId === currentConversation.id) {
@@ -3013,7 +3190,7 @@
       if (!text) return;
       userInput.value = '';
       userInput.style.height = 'auto';
-      callAIStream(text, useDeepModel, false);
+      callAIStream(text, effectiveThinkingLevel(), false);
     };
 
     let inputRafPending = false;
@@ -3034,7 +3211,7 @@
 
     if (typeof marked !== 'undefined') marked.setOptions({ breaks: true, gfm: true });
     loadFromStorage();
-    window.setFastModel();
+    updateThinkingUI();
     window.updateSendButton();
   })();
 </script>
