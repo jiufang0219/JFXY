@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>九方星耀 · JF 0.0.12.11（降级）</title>
+  <title>九方星耀 · JF 0.0.12.12（优化）</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
   <meta name="theme-color" content="#ffffff">
   <style id="theme-style">
@@ -804,21 +804,21 @@
     .sidebar {
       position: fixed;
       top: 0;
-      left: -300px;
+      left: 0;
+      transform: translateX(-105%);
       width: 280px;
       height: 100%;
       background: var(--sidebar-bg);
       backdrop-filter: blur(2px);
       box-shadow: 4px 0 24px var(--shadow-color);
-      transition: left 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), background-color var(--transition-speed) ease, border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), background-color var(--transition-speed) ease, border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
       z-index: 2000;
       display: flex;
       flex-direction: column;
       padding: 20px 0;
       border-right: 1px solid var(--border-light);
-      will-change: left;
     }
-    .sidebar.open { left: 0; }
+    .sidebar.open { transform: translateX(0); }
     .sidebar-header {
       display: flex;
       justify-content: space-between;
@@ -932,23 +932,23 @@
     .settings-panel {
       position: fixed;
       top: 0;
-      right: -400px;
+      right: 0;
+      transform: translateX(105%);
       width: 90%;
       max-width: 400px;
       height: 100%;
       background: var(--sidebar-bg);
       backdrop-filter: blur(2px);
       box-shadow: -4px 0 24px var(--shadow-color);
-      transition: right 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), background-color var(--transition-speed) ease, border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), background-color var(--transition-speed) ease, border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
       z-index: 1000;
       overflow-y: auto;
       padding: 24px 20px;
       display: flex;
       flex-direction: column;
       border-left: 1px solid var(--border-light);
-      will-change: right;
     }
-    .settings-panel.open { right: 0; }
+    .settings-panel.open { transform: translateX(0); }
     .settings-header {
       display: flex;
       justify-content: space-between;
@@ -1435,6 +1435,20 @@
     .toast-notification.show {
       opacity: 1;
     }
+    /* ===== 性能优化层（视觉与原版一致） ===== */
+    .reasoning-content { white-space: pre-wrap; }
+    .message-wrapper { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+    @media (pointer: coarse) {
+      .input-card, .prompt-btn, .glass-radio-group, .send-btn {
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      }
+      .sidebar, .settings-panel, .edit-modal, .title-modal, .prompt-modal, .toast-notification {
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #wifi-loader svg circle.back, #wifi-loader svg circle.front, #wifi-loader .text::after { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -1638,7 +1652,7 @@
     const emptyState = document.createElement('div');
     emptyState.className = 'empty-state';
     emptyState.id = 'emptyState';
-    emptyState.innerHTML = '<img src="logo.png" alt="Logo" onerror="this.style.display=\'none\'"><p>👋你好啊～</p><p>我是九方星耀，有什么可以帮你的？</p>';
+    emptyState.innerHTML = '<img src="logo.png" alt="Logo" decoding="async" onerror="this.style.display=\'none\'"><p>👋你好啊～</p><p>我是九方星耀，有什么可以帮你的？</p>';
     messageList.appendChild(emptyState);
 
     const toast = document.getElementById('modelToast');
@@ -1860,50 +1874,64 @@
     function isNearTop() {
       return messageList.scrollTop <= 50;
     }
-    function safeScrollToBottom() {
-      if (isNearBottom() && !userScrolling) {
+    let scrollRafPending = false;
+    function scheduleScrollToBottom() {
+      if (scrollRafPending) return;
+      scrollRafPending = true;
+      requestAnimationFrame(() => {
+        scrollRafPending = false;
         programmaticScroll = true;
-        requestAnimationFrame(() => {
-          messageList.scrollTop = messageList.scrollHeight;
-          setTimeout(() => { programmaticScroll = false; }, 50);
-        });
-      }
+        messageList.scrollTop = messageList.scrollHeight;
+        requestAnimationFrame(() => { programmaticScroll = false; });
+      });
+    }
+    function safeScrollToBottom() {
+      if (!userScrolling && isNearBottom()) scheduleScrollToBottom();
     }
     function forceScrollToBottom() {
-      programmaticScroll = true;
-      requestAnimationFrame(() => {
-        messageList.scrollTop = messageList.scrollHeight;
-        setTimeout(() => { programmaticScroll = false; }, 50);
-      });
+      scheduleScrollToBottom();
     }
     function forceScrollToBottomIfUserNotScrolling() {
       if (!userScrolling) forceScrollToBottom();
     }
 
+    let scrollCheckPending = false;
     messageList.addEventListener('scroll', () => {
       if (programmaticScroll) return;
       userScrolling = true;
       if (scrollTimer) clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => { userScrolling = false; }, 150);
-      if (isNearTop() && renderedMessageCount < currentConversation.messages.length) loadMoreMessages();
+      if (scrollCheckPending) return;
+      scrollCheckPending = true;
+      requestAnimationFrame(() => {
+        scrollCheckPending = false;
+        if (isNearTop() && renderedMessageCount < currentConversation.messages.length) loadMoreMessages();
+      });
     }, { passive: true });
 
+    let loadingMore = false;
     function loadMoreMessages() {
+      if (loadingMore) return;
+      loadingMore = true;
       const total = currentConversation.messages.length;
       const remaining = total - renderedMessageCount;
-      if (remaining <= 0) return;
+      if (remaining <= 0) { loadingMore = false; return; }
       const loadCount = Math.min(PAGE_SIZE, remaining);
       const startIdx = total - renderedMessageCount - loadCount;
       const fragment = document.createDocumentFragment();
       for (let i = startIdx; i < startIdx + loadCount; i++) {
         const msg = currentConversation.messages[i];
         const displayRole = msg.role === 'assistant' ? 'ai' : msg.role;
-        const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning);
+        const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning, msg);
         fragment.appendChild(wrapper);
       }
+      const prevHeight = messageList.scrollHeight;
+      const prevTop = messageList.scrollTop;
       if (messageList.firstChild) messageList.insertBefore(fragment, messageList.firstChild);
       else messageList.appendChild(fragment);
       renderedMessageCount += loadCount;
+      messageList.scrollTop = prevTop + (messageList.scrollHeight - prevHeight);
+      loadingMore = false;
     }
 
     function generateMessageId() {
@@ -1923,15 +1951,16 @@
       const normal = conversations.filter(c => !c.pinned);
       const sorted = [...pinned, ...normal];
       conversationListEl.innerHTML = '';
+      const listFragment = document.createDocumentFragment();
       sorted.forEach(conv => {
         const item = document.createElement('div');
         item.className = `conv-item ${conv.id === currentConversation.id ? 'active' : ''}`;
         item.setAttribute('data-id', conv.id);
         item.onclick = (e) => { if (e.target.closest('.conv-actions-popup')) return; toggleMenu(); switchConversation(conv.id); };
         let longPressTimer;
-        item.addEventListener('touchstart', (e) => { longPressTimer = setTimeout(() => showConvActions(conv.id, item), 500); });
-        item.addEventListener('touchend', () => clearTimeout(longPressTimer));
-        item.addEventListener('touchmove', () => clearTimeout(longPressTimer));
+        item.addEventListener('touchstart', (e) => { longPressTimer = setTimeout(() => showConvActions(conv.id, item), 500); }, { passive: true });
+        item.addEventListener('touchend', () => clearTimeout(longPressTimer), { passive: true });
+        item.addEventListener('touchmove', () => clearTimeout(longPressTimer), { passive: true });
         item.addEventListener('mousedown', () => { longPressTimer = setTimeout(() => showConvActions(conv.id, item), 500); });
         item.addEventListener('mouseup', () => clearTimeout(longPressTimer));
         item.addEventListener('mouseleave', () => clearTimeout(longPressTimer));
@@ -1944,8 +1973,9 @@
         actionsPopup.id = `popup-${conv.id}`;
         actionsPopup.innerHTML = `<button onclick="window.pinConversation('${conv.id}')">置顶</button><button onclick="window.editConversationTitle('${conv.id}')">编辑</button><button onclick="window.deleteConversation('${conv.id}')">删除</button>`;
         item.appendChild(actionsPopup);
-        conversationListEl.appendChild(item);
+        listFragment.appendChild(item);
       });
+      conversationListEl.appendChild(listFragment);
     }
 
     function showConvActions(convId) {
@@ -1998,7 +2028,7 @@
         for (let i = start; i < messages.length; i++) {
           const msg = messages[i];
           const displayRole = msg.role === 'assistant' ? 'ai' : msg.role;
-          const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning);
+          const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning, msg);
           fragment.appendChild(wrapper);
         }
         messageList.appendChild(fragment);
@@ -2020,14 +2050,17 @@
       messageList.innerHTML = '';
       messageList.appendChild(emptyState);
       if (currentConversation.messages.length > 0) {
+        const messages = currentConversation.messages;
+        const start = Math.max(0, messages.length - PAGE_SIZE);
+        renderedMessageCount = messages.length - start;
         const fragment = document.createDocumentFragment();
-        currentConversation.messages.forEach(msg => {
+        for (let i = start; i < messages.length; i++) {
+          const msg = messages[i];
           const displayRole = msg.role === 'assistant' ? 'ai' : msg.role;
-          const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning);
+          const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning, msg);
           fragment.appendChild(wrapper);
-        });
+        }
         messageList.appendChild(fragment);
-        renderedMessageCount = currentConversation.messages.length;
       }
       conversationTitleEl.textContent = currentConversation.title || '新对话';
       renderConversationList();
@@ -2035,7 +2068,7 @@
       scrollToBottom();
     }
 
-    function createMessageElement(displayRole, content, msgId, time = null, reasoning = null) {
+    function createMessageElement(displayRole, content, msgId, time = null, reasoning = null, msgObj = null) {
       const wrapper = document.createElement('div');
       wrapper.className = `message-wrapper ${displayRole}`;
       wrapper.dataset.messageId = msgId;
@@ -2048,7 +2081,7 @@
         header.innerHTML = '<span class="toggle-icon">﹀</span><span>深度思考过程</span>';
         const contentDiv = document.createElement('div');
         contentDiv.className = 'reasoning-content';
-        contentDiv.innerHTML = reasoning.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        contentDiv.textContent = reasoning;
         header.addEventListener('click', () => {
           const isExpanded = contentDiv.classList.contains('expanded');
           contentDiv.classList.toggle('expanded');
@@ -2061,14 +2094,13 @@
 
       const msgDiv = document.createElement('div');
       msgDiv.className = `msg ${displayRole}`;
-      const msg = currentConversation.messages.find(m => m.id === msgId);
+      const msg = msgObj || currentConversation.messages.find(m => m.id === msgId);
       if (displayRole === 'ai' && content) {
         let html;
         if (msg && msg.rendered) {
           html = msg.rendered;
         } else {
           if (typeof marked !== 'undefined') {
-            marked.setOptions({ breaks: true, gfm: true });
             html = marked.parse(content);
           } else {
             html = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
@@ -2158,10 +2190,21 @@
       renderConversationList();
     }
 
+    let saveTimer = null;
+    function flushSaveConversations() {
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      if (privacyMode) return;
+      try {
+        localStorage.setItem('conversations', JSON.stringify(conversations, (k, v) => k === 'rendered' ? undefined : v));
+      } catch (e) { console.warn('保存对话失败', e); }
+    }
     function saveConversations() {
       if (privacyMode) return;
-      localStorage.setItem('conversations', JSON.stringify(conversations));
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(flushSaveConversations, 500);
     }
+    window.addEventListener('pagehide', flushSaveConversations);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushSaveConversations(); });
 
     function addMessageToDOM(displayRole, content, saveToHistory = true, existingId = null, reasoning = null) {
       const msgId = existingId || generateMessageId();
@@ -2635,7 +2678,7 @@
           for (let i = start; i < messages.length; i++) {
             const msg = messages[i];
             const displayRole = msg.role === 'assistant' ? 'ai' : msg.role;
-            const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning);
+            const wrapper = createMessageElement(displayRole, msg.content, msg.id, msg.time, msg.reasoning, msg);
             fragment.appendChild(wrapper);
           }
           messageList.innerHTML = '';
@@ -2764,6 +2807,7 @@
       aiWrapper.querySelector('.msg.ai').innerHTML = '';
       messageList.appendChild(aiWrapper);
 
+      let reasoningContent = '';
       const controller = new AbortController();
       const req = { controller, loadingDiv, aiWrapper, isGenerating: true, partialContent: '' };
       conversationRequests[convId] = req;
@@ -2800,8 +2844,24 @@
         if (useStream) {
           const reader = response.body.getReader();
           const decoder = new TextDecoder('utf-8');
-          let buffer = '', fullContent = '', reasoningContent = '', isFirstChunk = true;
+          let buffer = '', fullContent = '', isFirstChunk = true;
           let reasoningBlock = null, reasoningHeader = null, reasoningContentDiv = null;
+          const aiMsgDivStream = aiWrapper.querySelector('.msg.ai');
+          let streamRenderTimer = null;
+          const renderStream = () => {
+            streamRenderTimer = null;
+            if (convId !== currentConversation.id) return;
+            if (reasoningContentDiv) reasoningContentDiv.textContent = reasoningContent;
+            if (fullContent && aiMsgDivStream) {
+              if (typeof marked !== 'undefined') aiMsgDivStream.innerHTML = marked.parse(fullContent);
+              else aiMsgDivStream.textContent = fullContent;
+            }
+            safeScrollToBottom();
+          };
+          const scheduleStreamRender = () => {
+            if (streamRenderTimer) return;
+            streamRenderTimer = setTimeout(() => requestAnimationFrame(renderStream), 100);
+          };
 
           while (true) {
             const { done, value } = await reader.read();
@@ -2838,8 +2898,7 @@
                       else messageList.appendChild(reasoningBlock);
                       safeScrollToBottom();
                     }
-                    reasoningContentDiv.innerHTML = reasoningContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-                    safeScrollToBottom();
+                    scheduleStreamRender();
                   }
                   const contentDelta = delta?.content;
                   if (contentDelta) {
@@ -2852,20 +2911,15 @@
                     }
                     fullContent += contentDelta;
                     req.partialContent = fullContent;
-                    if (convId === currentConversation.id) {
-                      const aiMsgDiv = aiWrapper.querySelector('.msg.ai');
-                      if (aiMsgDiv) {
-                        if (typeof marked !== 'undefined') aiMsgDiv.innerHTML = marked.parse(fullContent);
-                        else aiMsgDiv.innerHTML = fullContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-                        safeScrollToBottom();
-                      }
-                    }
+                    scheduleStreamRender();
                   }
                 } catch (e) {}
               }
             }
           }
 
+          if (streamRenderTimer) { clearTimeout(streamRenderTimer); streamRenderTimer = null; }
+          if (reasoningContentDiv) reasoningContentDiv.textContent = reasoningContent;
           const aiMsgDiv = aiWrapper.querySelector('.msg.ai');
           if (fullContent === '') {
             if (loadingDiv.parentNode) loadingDiv.remove();
@@ -2962,12 +3016,15 @@
       callAIStream(text, useDeepModel, false);
     };
 
-    let inputTimer;
+    let inputRafPending = false;
     userInput.addEventListener('input', () => {
-      userInput.style.height = 'auto';
-      userInput.style.height = Math.min(150, userInput.scrollHeight) + 'px';
-      if (inputTimer) clearTimeout(inputTimer);
-      inputTimer = setTimeout(() => {}, 100);
+      if (inputRafPending) return;
+      inputRafPending = true;
+      requestAnimationFrame(() => {
+        inputRafPending = false;
+        userInput.style.height = 'auto';
+        userInput.style.height = Math.min(150, userInput.scrollHeight) + 'px';
+      });
     });
     userInput.addEventListener('focus', () => scrollToBottom());
 
@@ -2975,6 +3032,7 @@
       if (!e.target.closest('.message-wrapper') && !e.target.closest('.edit-modal-content') && !e.target.closest('.title-modal-content') && !e.target.closest('.prompt-modal-content')) hideAllActions();
     });
 
+    if (typeof marked !== 'undefined') marked.setOptions({ breaks: true, gfm: true });
     loadFromStorage();
     window.setFastModel();
     window.updateSendButton();
